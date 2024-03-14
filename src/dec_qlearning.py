@@ -37,7 +37,7 @@ def run_qlearning(
     # qvalues_explo = {i: np.zeros((states.shape[0],actions.shape[0]), dtype=float) for i in range(num_agents)}
 
     # Initialize random policy !
-    history = [{"state": [], "power": []} for _ in range(num_episodes)]
+    history = [{"state": [], "power": [], "reward": []} for _ in range(num_episodes)]
     action_sequence = {i: [] for i in range(num_agents)}
     reward_sequence = []
     iterations = 0
@@ -67,11 +67,11 @@ def run_qlearning(
                 iterations +=1
                 new_power = get_power_fn(next_states)
                 reward = np.sign(new_power - old_power)
-                reward_sequence.append(reward)
 
                 # log state and power evolution
                 history[k]["state"].append(next_states.copy())
                 history[k]["power"].append(new_power)
+                history[k]["reward"].append(reward)
 
                 for i in range(num_agents):
                     s = np.atleast_1d(current_states[i] if partial_obs else current_states)

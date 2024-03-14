@@ -10,12 +10,14 @@ def run_qlearning(
     """
     single agent qlearning
     partial_obs: partial observation of the state (use local state for each agent)
+    lr_exponents: float or np.ndarray of size: # of agents
     """
     
     num_agents = len(agents)
     num_states = local_states.shape[0]
     state_lb, state_ub = np.min(local_states), np.max(local_states)
-    lr_exponents = np.ones(num_agents)*lr_exponents
+    if not isinstance(lr_exponents, np.ndarray):
+        lr_exponents = np.ones(num_agents)*lr_exponents
 
     if partial_obs:
         states = local_states[:,None]
@@ -32,9 +34,8 @@ def run_qlearning(
     policies = {i: np.zeros((states.shape[0]), dtype=float) for i in range(num_agents)}
 
     next_states = np.zeros_like(s0, dtype=float)
-    history = [{"state": [], "power": []} for _ in range(num_episodes)]
+    history = [{"state": [], "power": [], "reward": []} for _ in range(num_episodes)]
     action_sequence = {i: [] for i in range(num_agents)}
-    reward_sequence = []
 
 
     for k in range(num_episodes):
@@ -61,13 +62,13 @@ def run_qlearning(
 
             new_power = get_power_fn(next_states)
             reward = np.sign(new_power - old_power)
-            reward_sequence.append(reward)
 
             output = get_output_fn(next_states)
 
             # log state and power evolution
             history[k]["state"].append(next_states.copy())
             history[k]["power"].append(output[0])
+            history[k]["reward"].append(reward)
 
             for i in range(num_agents):
                 s = np.atleast_1d(current_states[i] if partial_obs else current_states)
@@ -76,8 +77,8 @@ def run_qlearning(
                 a_id = np.where(actions==a)[0]
 
                 num_visits[i][lookup_id[tuple(s)], a_id] += 1
-                # alpha = 2/(num_visits[i][lookup_id[tuple(s)], a_id] ** lr_exponents[i])
-                alpha = lr_exponents[i]/10
+                alpha = 1/(num_visits[i][lookup_id[tuple(s)], a_id] ** lr_exponents[i])
+                # alpha = lr_exponents[i]/10
                 qvalues[i][lookup_id[tuple(s)], a_id] = (1 - alpha) * qvalues[i][lookup_id[tuple(s)], a_id] \
                     + alpha * (reward[i] + discount * np.max(qvalues[i][lookup_id[tuple(new_s)]]))
                 current_states[i] = next_states[i]
