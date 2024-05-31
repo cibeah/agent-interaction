@@ -13,7 +13,7 @@ RECOVERY_LENGTH = 5*D
 def plot_farm_graph(graph, cx, cy, levels=None):
     fig, ax = plt.subplots()
     edges = np.argwhere(graph)
-    marker_size = (np.array(cx).max() - np.array(cx).min())/20
+    marker_size = (np.array(cx).max() - np.array(cx).min())/10
     for i in range(edges.shape[0]):
         ax.arrow(cx[edges[i][0]], cy[edges[i][0]], 
             cx[edges[i][1]]-cx[edges[i][0]], 
@@ -25,10 +25,10 @@ def plot_farm_graph(graph, cx, cy, levels=None):
     for i in range(len(cx)):
         ax.annotate(str(i), (cx[i]-8-int(i>9)*50, cy[i]-5), color="white")
         if levels is not None:
-            annot_coords = cx[i]-30, cy[i]-30
-            ax.scatter(cx[i]+int(levels[i]>9)*30, annot_coords[1]+8, c="purple",
-                       s=marker_size, marker="s", alpha=0.85)
-            ax.annotate(str(levels[i]), annot_coords, color="white")
+            annot_coords = cx[i]-50, cy[i]-50
+            ax.scatter(cx[i]+int(levels[i]>9)*30, annot_coords[1]+8, c="white",
+                       s=marker_size, marker="o", alpha=0.85)
+            ax.annotate(str(levels[i]), annot_coords, color="black")
     return fig
 
 def get_tree_levels(graph, roots=None):
